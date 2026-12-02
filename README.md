@@ -14,7 +14,7 @@ Deploy, then give the first boot a minute or two: the Vendure service creates th
 - **Storefront:** the Storefront service's domain, with search, customer accounts, cart and checkout in English and German.
 - **APIs:** `/shop-api` and `/admin-api` on the Vendure service, for your own storefront, app or integration.
 
-**The demo data:** 54 product variants in 9 collections, with prices in US dollars. Set `VENDURE_SEED_DEMO=false` on the Vendure service before the first deploy to start without products; countries, taxes and shipping methods are still set up.
+**The demo data:** 54 products in 9 collections, with prices in US dollars. Set `VENDURE_SEED_DEMO=false` on the Vendure service before the first deploy to start without products; countries, taxes and shipping methods are still set up.
 
 **Payments:** checkout works out of the box with Vendure's dummy payment method, which records a payment and charges nobody. Before you sell anything, replace it: Vendure's payments plugin covers Stripe, Mollie and Braintree, and adding a plugin means changing the code (see below).
 
@@ -22,7 +22,7 @@ Deploy, then give the first boot a minute or two: the Vendure service creates th
 
 **Adding plugins and custom fields:** Vendure is extended in code. Fork the [template source](https://github.com/two-workspaces/vendure), add your plugins to `src/vendure-config.ts` and a migration for schema changes, then point the Vendure and Worker services at your fork.
 
-**Memory:** in testing the Vendure service used about 320 MB (354 MB at its peak, during the first boot), the Worker about 100 MB, the Storefront about 95 MB and Postgres about 75 MB, and the whole stack ran with 0.5 GB per service. Give the Vendure service 1 GB or more for real traffic.
+**Memory:** in testing the Vendure service used about 320 MB (354 MB at its peak, during the first boot), the Worker about 100 MB, the Storefront about 95 MB and Postgres about 75 MB, with every service capped at 0.5 GB. Give the Vendure service 1 GB or more for real traffic.
 
 **Your data:** products, customers and orders are in the Postgres service's volume. Uploaded images are on the Vendure service's volume at `/app/static`. Redeploys keep both.
 

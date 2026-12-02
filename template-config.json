@@ -11,7 +11,7 @@
         "restartPolicyMaxRetries": 10
       },
       "source": {
-        "image": "ghcr.io/two-workspaces/vendure:PENDING"
+        "image": "ghcr.io/two-workspaces/vendure:8edf3af"
       },
       "networking": {
         "serviceDomains": {
@@ -117,7 +117,7 @@
         "restartPolicyMaxRetries": 10
       },
       "source": {
-        "image": "ghcr.io/two-workspaces/vendure:PENDING"
+        "image": "ghcr.io/two-workspaces/vendure:8edf3af"
       },
       "networking": {
         "serviceDomains": {}
@@ -201,7 +201,7 @@
         "restartPolicyMaxRetries": 10
       },
       "source": {
-        "image": "ghcr.io/two-workspaces/vendure-storefront:PENDING"
+        "image": "ghcr.io/two-workspaces/vendure-storefront:8edf3af"
       },
       "networking": {
         "serviceDomains": {
