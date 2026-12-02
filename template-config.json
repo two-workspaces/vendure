@@ -1,0 +1,294 @@
+{
+  "services": {
+    "13866e85-b9ae-41a8-8845-cf3aed8b3c97": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/vendure/main/icon.svg",
+      "name": "Vendure",
+      "build": {},
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/health",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "ghcr.io/two-workspaces/vendure:PENDING"
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>": {}
+        }
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "3000",
+          "description": "Port the Vendure APIs and Dashboard listen on. Leave it at 3000.",
+          "isOptional": false
+        },
+        "VENDURE_ROLE": {
+          "defaultValue": "server",
+          "description": "This service serves the APIs and the Dashboard; the Worker service runs background jobs.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "The first boot creates the tables and the demo shop before /health answers.",
+          "isOptional": false
+        },
+        "VENDURE_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public address of this service, used in image links and emails. Set it to your custom domain when you add one.",
+          "isOptional": false
+        },
+        "STOREFRONT_URL": {
+          "defaultValue": "https://${{Storefront.RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public address of the shop: allowed to call the APIs from a browser, and used in customer emails",
+          "isOptional": false
+        },
+        "SUPERADMIN_USERNAME": {
+          "defaultValue": "superadmin",
+          "description": "Dashboard login of the first administrator, created on the first boot",
+          "isOptional": false
+        },
+        "SUPERADMIN_PASSWORD": {
+          "defaultValue": "${{secret(20, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated password of that administrator; copy it from here to sign in at /dashboard",
+          "isOptional": false
+        },
+        "COOKIE_SECRET": {
+          "defaultValue": "${{secret(64, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Signs session cookies. Generated; never share it.",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://${{Postgres.POSTGRES_USER}}:${{Postgres.POSTGRES_PASSWORD}}@${{Postgres.RAILWAY_PRIVATE_DOMAIN}}:5432/${{Postgres.POSTGRES_DB}}",
+          "description": "Postgres on the private network",
+          "isOptional": false
+        },
+        "VENDURE_SEED_DEMO": {
+          "defaultValue": "true",
+          "description": "Add Vendure's 54 demo products on the first boot. Set false before deploying for a shop without products.",
+          "isOptional": false
+        },
+        "VENDURE_DISABLE_TELEMETRY": {
+          "defaultValue": "true",
+          "description": "Vendure's anonymous usage reports are off. Set false to send them.",
+          "isOptional": false
+        },
+        "SMTP_HOST": {
+          "defaultValue": "",
+          "description": "SMTP server for order and account emails. Empty: no email is sent and customers sign up without confirming their address.",
+          "isOptional": true
+        },
+        "SMTP_PORT": {
+          "defaultValue": "587",
+          "description": "SMTP port (465 uses TLS from the start)",
+          "isOptional": true
+        },
+        "SMTP_USER": {
+          "defaultValue": "",
+          "description": "SMTP user name",
+          "isOptional": true
+        },
+        "SMTP_PASSWORD": {
+          "defaultValue": "",
+          "description": "SMTP password",
+          "isOptional": true
+        },
+        "EMAIL_FROM": {
+          "defaultValue": "",
+          "description": "Sender of the emails, for example Shop <shop@example.com>",
+          "isOptional": true
+        }
+      },
+      "volumeMounts": {
+        "98410f4e-c247-449f-beb5-b3915b113ce9": {
+          "mountPath": "/app/static"
+        }
+      }
+    },
+    "6d2381be-b973-498d-a6d9-bf813e464ce6": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/vendure/main/icon.svg",
+      "name": "Worker",
+      "build": {},
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "ghcr.io/two-workspaces/vendure:PENDING"
+      },
+      "networking": {
+        "serviceDomains": {}
+      },
+      "variables": {
+        "VENDURE_ROLE": {
+          "defaultValue": "worker",
+          "description": "Runs background jobs for the Vendure service: search index, collections, emails",
+          "isOptional": false
+        },
+        "VENDURE_URL": {
+          "defaultValue": "${{Vendure.VENDURE_URL}}",
+          "description": "Same as the Vendure service",
+          "isOptional": false
+        },
+        "STOREFRONT_URL": {
+          "defaultValue": "${{Vendure.STOREFRONT_URL}}",
+          "description": "Same as the Vendure service",
+          "isOptional": false
+        },
+        "SUPERADMIN_USERNAME": {
+          "defaultValue": "${{Vendure.SUPERADMIN_USERNAME}}",
+          "description": "Same as the Vendure service",
+          "isOptional": false
+        },
+        "SUPERADMIN_PASSWORD": {
+          "defaultValue": "${{Vendure.SUPERADMIN_PASSWORD}}",
+          "description": "Same as the Vendure service",
+          "isOptional": false
+        },
+        "COOKIE_SECRET": {
+          "defaultValue": "${{Vendure.COOKIE_SECRET}}",
+          "description": "Same as the Vendure service",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "${{Vendure.DATABASE_URL}}",
+          "description": "Same as the Vendure service",
+          "isOptional": false
+        },
+        "VENDURE_DISABLE_TELEMETRY": {
+          "defaultValue": "${{Vendure.VENDURE_DISABLE_TELEMETRY}}",
+          "description": "Same as the Vendure service",
+          "isOptional": false
+        },
+        "SMTP_HOST": {
+          "defaultValue": "${{Vendure.SMTP_HOST}}",
+          "description": "Same as the Vendure service",
+          "isOptional": true
+        },
+        "SMTP_PORT": {
+          "defaultValue": "${{Vendure.SMTP_PORT}}",
+          "description": "Same as the Vendure service",
+          "isOptional": true
+        },
+        "SMTP_USER": {
+          "defaultValue": "${{Vendure.SMTP_USER}}",
+          "description": "Same as the Vendure service",
+          "isOptional": true
+        },
+        "SMTP_PASSWORD": {
+          "defaultValue": "${{Vendure.SMTP_PASSWORD}}",
+          "description": "Same as the Vendure service",
+          "isOptional": true
+        },
+        "EMAIL_FROM": {
+          "defaultValue": "${{Vendure.EMAIL_FROM}}",
+          "description": "Same as the Vendure service",
+          "isOptional": true
+        }
+      }
+    },
+    "33b1c888-a6db-4a34-bf09-a51f22bb3284": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/vendure/main/icon.svg",
+      "name": "Storefront",
+      "build": {},
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/vendure.svg",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "ghcr.io/two-workspaces/vendure-storefront:PENDING"
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>": {}
+        }
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "3001",
+          "description": "Port the storefront listens on. Leave it at 3001.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "900",
+          "description": "On the first boot the storefront waits for the Vendure service.",
+          "isOptional": false
+        },
+        "VENDURE_SHOP_API_URL": {
+          "defaultValue": "http://${{Vendure.RAILWAY_PRIVATE_DOMAIN}}:3000/shop-api",
+          "description": "Vendure's Shop API on the private network",
+          "isOptional": false
+        },
+        "VENDURE_URL": {
+          "defaultValue": "${{Vendure.VENDURE_URL}}",
+          "description": "Public address of the Vendure service; product images load from it",
+          "isOptional": false
+        },
+        "NEXT_PUBLIC_SITE_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public address of this shop. Set it to your custom domain when you add one.",
+          "isOptional": false
+        },
+        "NEXT_PUBLIC_SITE_NAME": {
+          "defaultValue": "Vendure Store",
+          "description": "Shop name shown in page titles",
+          "isOptional": false
+        }
+      }
+    },
+    "7ea9e54f-de2b-4c1c-a3f5-459017c5cb12": {
+      "icon": "https://devicons.railway.app/i/postgresql.svg",
+      "name": "Postgres",
+      "build": {},
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "postgres:17.12-alpine"
+      },
+      "networking": {
+        "serviceDomains": {}
+      },
+      "variables": {
+        "POSTGRES_DB": {
+          "defaultValue": "vendure",
+          "description": "Database name",
+          "isOptional": false
+        },
+        "POSTGRES_USER": {
+          "defaultValue": "vendure",
+          "description": "Database user",
+          "isOptional": false
+        },
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated database password",
+          "isOptional": false
+        },
+        "PGDATA": {
+          "defaultValue": "/var/lib/postgresql/data/pgdata",
+          "description": "Data subdirectory, which keeps Postgres happy on Railway volumes",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Time for Postgres to shut down cleanly on redeploy",
+          "isOptional": false
+        }
+      },
+      "volumeMounts": {
+        "23376988-0f94-47c7-8ef4-0f9d43ab4373": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      }
+    }
+  }
+}

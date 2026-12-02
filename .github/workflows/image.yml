@@ -1,0 +1,58 @@
+# Builds the two images the Railway template deploys, so a deploy pulls finished images instead
+# of building on Railway's builders. Each push to main gets ghcr.io/<this repo>:<short sha>
+# (server and worker) and ghcr.io/<this repo>-storefront:<short sha>; point template-config.json
+# at them, then republish.
+name: Image
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["README.md", "template-*.json", "icon.*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  image:
+    if: github.repository_owner == 'two-workspaces'
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: network=host
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: echo "SHORT_SHA=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64
+          tags: ${{ env.IMAGE }}:${{ env.SHORT_SHA }},${{ env.IMAGE }}:latest
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=server
+          cache-to: type=gha,mode=max,scope=server
+      # The storefront prerenders its menus, so its build needs a Vendure with the demo data.
+      - name: Start Vendure for the storefront build
+        run: |
+          docker run -d --name pg --network host -e POSTGRES_PASSWORD=build -e POSTGRES_DB=vendure postgres:17.12-alpine
+          docker run -d --name vendure --network host \
+            -e DATABASE_URL=postgresql://postgres:build@localhost:5432/vendure \
+            -e COOKIE_SECRET=only-for-this-build -e SUPERADMIN_PASSWORD=only-for-this-build \
+            -e VENDURE_URL=https://vendure-backend-url.invalid "$IMAGE:$SHORT_SHA"
+          timeout 240 sh -c 'until curl -sf -o /dev/null http://localhost:3000/health; do sleep 3; done' \
+            || { docker logs vendure; exit 1; }
+      - uses: docker/build-push-action@v6
+        with:
+          context: storefront
+          push: true
+          platforms: linux/amd64
+          network: host
+          allow: network.host
+          tags: ${{ env.IMAGE }}-storefront:${{ env.SHORT_SHA }},${{ env.IMAGE }}-storefront:latest
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
