@@ -2,7 +2,7 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/ecommerce?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=vendure)
 
-Vendure is an open-source headless commerce platform built with TypeScript, NestJS and GraphQL: a catalog with variants, facets and collections, stock, promotions, shipping, taxes, customers and orders, managed in its React Dashboard and sold through a GraphQL Shop API. This template runs Vendure 3.8.2 on Railway as a working shop: the server with the Dashboard, the background worker, Vendure's official Next.js storefront and Postgres, with demo products on the first boot.
+[Vendure](https://github.com/vendurehq/vendure) is an open-source headless commerce platform built with TypeScript, NestJS and GraphQL: a catalog with variants, facets and collections, stock, promotions, shipping, taxes, customers and orders, managed in its React Dashboard and sold through a GraphQL Shop API. This template runs Vendure 3.8.2 on Railway as a working shop: the server with the Dashboard, the background worker, Vendure's official Next.js storefront and Postgres, with demo products on the first boot.
 
 This is a community template, not made or supported by Vendure GmbH.
 
